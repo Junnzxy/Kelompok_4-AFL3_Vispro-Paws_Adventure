@@ -24,7 +24,6 @@ class FeedOption {
   final int stock;
 }
 
-/// ViewModel untuk layar First Name (UI-01) dan Pets (UI-02).
 class PetViewModel extends ChangeNotifier {
   PetViewModel({
     required this.petRepository,
@@ -34,6 +33,7 @@ class PetViewModel extends ChangeNotifier {
     required this.playPetUseCase,
     required this.sleepPetUseCase,
     required this.advanceTimeUseCase,
+    this.getBalance,
     this.getItemCount,
     this.getExpeditionEndHour,
     this.generatePetId,
@@ -50,6 +50,7 @@ class PetViewModel extends ChangeNotifier {
   final SleepPetUseCase sleepPetUseCase;
   final AdvanceTimeUseCase advanceTimeUseCase;
 
+  final int Function()? getBalance;
   final int Function(String itemId)? getItemCount;
   final int? Function(String petId)? getExpeditionEndHour;
   final String Function()? generatePetId;
@@ -60,6 +61,7 @@ class PetViewModel extends ChangeNotifier {
   List<Pet> get pets => petRepository.pets;
   Pet? get selectedPet => petRepository.selectedPet;
   bool get needsFirstPet => pets.isEmpty;
+  int get balance => getBalance?.call() ?? 0;
   int get currentHour => clockRepository.currentHour;
   int get currentDay => clockRepository.currentDay;
   String? get snackBarMessage => _snackBarMessage;
@@ -131,9 +133,7 @@ class PetViewModel extends ChangeNotifier {
   }
 
   void clearMessage() {
-    if (_snackBarMessage == null) return;
     _snackBarMessage = null;
-    notifyListeners();
   }
 
   Future<void> selectPet(String petId) async {
