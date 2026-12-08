@@ -216,4 +216,82 @@ void main() {
     expect(find.text('Pencapaian Terbuka!'), findsOneWidget);
     expect(find.text('Sahabat Pertama (+10 koin)'), findsOneWidget);
   });
+
+  testWidgets(
+      'Layout semua layar (Expeditions, Achievements, Wallet, UI-07) bebas overflow',
+      (WidgetTester tester) async {
+    for (final size in const [Size(360, 640), Size(1280, 720)]) {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final deps = await createDeps();
+      addTearDown(deps.dispose);
+
+      // Siapkan state: 1 pet Remaja, 1 ekspedisi selesai -> pending reward, dan 1 ekspedisi aktif.
+      await deps.petRepository.savePets([
+        Pet(
+          id: 'p1',
+          name: 'Momo',
+          hunger: 20,
+          happiness: 80,
+          energy: 80,
+          age: 24,
+        ),
+        Pet(
+          id: 'p2',
+          name: 'Kiki',
+          hunger: 0,
+          happiness: 80,
+          energy: 90,
+          age: 24,
+        ),
+      ]);
+
+      await tester.pumpWidget(
+        PawsAdventureApp(key: ValueKey(size), dependencies: deps),
+      );
+      await tester.pumpAndSettle();
+
+      // Buka tab Expeditions -> tunggu loadDestinations (1 detik di real clock/pump).
+      await tester.tap(find.text('Expeditions'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Taman Kota'), findsOneWidget);
+      expect(find.text('Hutan Bambu'), findsOneWidget);
+
+      // Berangkatkan p1 ke Taman Kota -> selesai setelah 4 jam, lalu berangkatkan p2 agar ada aktif + pending.
+      await tester.tap(find.text('Depart').first);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 4; i++) {
+        await deps.petViewModel.skipOneHour();
+      }
+      await tester.tap(find.text('Kiki'));
+      await tester.pump();
+      await tester.tap(find.text('Depart').first);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Claim'), 200);
+      expect(find.text('Claim'), findsOneWidget);
+      await tester.scrollUntilVisible(find.textContaining('Sisa 4 jam'), -200);
+      expect(find.textContaining('Sisa 4 jam'), findsOneWidget);
+
+      // Buka tab Achievements.
+      await tester.tap(find.text('Achievements'));
+      await tester.pumpAndSettle();
+      expect(find.text('Terbuka 0/6'), findsOneWidget);
+
+      // Buka Wallet & picu banner pencapaian UI-07 di atas Wallet.
+      await tester.tap(find.byType(ActionChip).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(WalletScreen), findsOneWidget);
+
+      await deps.petViewModel.feedPetUseCase(
+        petId: 'p1',
+        item: FeedItem.biskuit,
+      );
+      await tester.pump();
+      expect(find.text('Pencapaian Terbuka!'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
 }
