@@ -16,7 +16,46 @@ abstract final class Rules {
     type: ItemType.food,
     hunger: 15,
   );
+  static const Item ikanItem = Item(
+    id: 'ikan',
+    name: 'Ikan Bakar',
+    price: 25,
+    type: ItemType.food,
+    hunger: 35,
+  );
+  static const Item obatItem = Item(
+    id: 'obat',
+    name: 'Obat',
+    price: 40,
+    type: ItemType.medicine,
+  );
+  static const Item vitaminItem = Item(
+    id: 'vitamin',
+    name: 'Vitamin',
+    price: 35,
+    type: ItemType.supplement,
+  );
+  static const Item bolaItem = Item(
+    id: 'bola',
+    name: 'Bola',
+    price: 30,
+    type: ItemType.toy,
+  );
+  static const List<Item> knownItems = [
+    initialBiskuit,
+    ikanItem,
+    obatItem,
+    vitaminItem,
+    bolaItem,
+  ];
   static const int initialBiskuitCount = 2;
+
+  static Item? findItemById(String id) {
+    for (final item in knownItems) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
 
   static int sellPriceOf(Item item) => item.price * sellPricePercent ~/ 100;
 }
