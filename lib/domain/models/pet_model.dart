@@ -1,5 +1,9 @@
 import '../rules_pet.dart';
 
+enum PetStatus { sakit, lapar, lelah, sehat }
+
+enum PetStage { baby, teen, adult }
+
 class Pet {
   Pet({
     required this.id,
@@ -7,8 +11,8 @@ class Pet {
     required int hunger,
     required int happiness,
     required int energy,
-    this.age = 0,
-    this.cp = 0,
+    this.age = PetRules.initialAge,
+    this.cp = PetRules.initialCp,
     this.sickHours = 0,
     this.remainingSleepHours = 0,
     this.lastVitaminDay,
@@ -40,8 +44,34 @@ class Pet {
   final int remainingSleepHours;
   final int? lastVitaminDay;
 
+  /// Status kesehatan diturunkan langsung dari stats (NFR-ARS-08).
+  PetStatus get status {
+    if (hunger >= PetRules.sickHungerLimit ||
+        happiness <= PetRules.sickHappinessLimit) {
+      return PetStatus.sakit;
+    }
+    if (hunger >= PetRules.hungryHungerLimit) {
+      return PetStatus.lapar;
+    }
+    if (energy <= PetRules.tiredEnergyLimit) {
+      return PetStatus.lelah;
+    }
+    return PetStatus.sehat;
+  }
+
+  /// Tahap pertumbuhan diturunkan langsung dari age dan cp (NFR-ARS-08).
+  PetStage get stage {
+    if (age >= PetRules.adultMinAge && cp >= PetRules.adultMinCp) {
+      return PetStage.adult;
+    }
+    if (age >= PetRules.teenMinAge) {
+      return PetStage.teen;
+    }
+    return PetStage.baby;
+  }
+
   bool get isSleeping => remainingSleepHours > 0;
-  bool get isSick => sickHours > 0;
+  bool get isSick => status == PetStatus.sakit;
 
   Pet copyWith({
     String? id,
