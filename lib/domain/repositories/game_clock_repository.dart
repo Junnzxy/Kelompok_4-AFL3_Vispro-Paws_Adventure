@@ -1,12 +1,9 @@
+import 'package:flutter/foundation.dart';
 import '../models/game_clock.dart';
 
-abstract class GameClockRepository {
-  Future<GameClock> getClock();
+abstract class GameClockRepository extends ChangeNotifier {
+  GameClock get clock;
+  int get currentHour;
+  int get currentDay;
   Future<void> saveClock(GameClock clock);
-  Future<int> getPlayStreak();
-  Future<void> savePlayStreak({
-    required int streak,
-    required String lastPlayedDate,
-  });
-  Future<String?> getLastPlayedDate();
 }
