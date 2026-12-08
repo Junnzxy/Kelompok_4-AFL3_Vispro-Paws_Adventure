@@ -1,30 +1,34 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:paws_adventure/data/services/expedition_service.dart';
+import 'package:paws_adventure/data/services/shop_service.dart';
+import 'package:paws_adventure/dependencies.dart';
 import 'package:paws_adventure/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Aplikasi membuka UI-01 lalu menampilkan 4 tab setelah adopsi',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final deps = await Dependencies.create(
+      shopService: ShopService(failureRate: 0),
+      expeditionService: ExpeditionService(failureRate: 0),
+    );
+    addTearDown(deps.dispose);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(PawsAdventureApp(dependencies: deps));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Adopsi Peliharaan Pertama'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Momo');
+    await tester.tap(find.text('Adopsi Gratis'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Pets'), findsOneWidget);
+    expect(find.text('Shop'), findsOneWidget);
+    expect(find.text('Expeditions'), findsOneWidget);
+    expect(find.text('Achievements'), findsOneWidget);
   });
 }
