@@ -1,6 +1,5 @@
 import 'item.dart';
 
-/// Satu baris inventori: jenis barang + jumlahnya. Immutable (NFR-ARS-11).
 class InventoryEntry {
   const InventoryEntry({required this.item, required this.quantity});
 

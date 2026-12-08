@@ -1,5 +1,3 @@
-/// Satu catatan perubahan koin: jam, jumlah (+/−), deskripsi (FR-TKO-05).
-/// Immutable (NFR-ARS-11).
 class Transaction {
   const Transaction({
     required this.hour,

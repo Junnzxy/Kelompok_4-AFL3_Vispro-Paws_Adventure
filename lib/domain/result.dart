@@ -1,6 +1,3 @@
-/// Hasil sebuah operasi: [Ok] (berhasil) atau [Err] (gagal dengan pesan).
-/// Dipakai dari Repository/UseCase ke ViewModel agar exception
-/// tidak pernah sampai ke View (NFR-ARS-09).
 sealed class Result<T> {
   const Result();
 

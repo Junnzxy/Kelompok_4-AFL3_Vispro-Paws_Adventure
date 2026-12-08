@@ -1,7 +1,5 @@
-/// Jenis barang, sesuai field 'type' dari ShopService.
 enum ItemType { food, medicine, supplement, toy }
 
-/// Satu jenis barang di toko/inventori. Immutable (NFR-ARS-11).
 class Item {
   const Item({
     required this.id,
@@ -15,8 +13,6 @@ class Item {
   final String name;
   final int price;
   final ItemType type;
-
-  /// Pengurangan Lapar, hanya untuk makanan (null jika bukan makanan).
   final int? hunger;
 
   Item copyWith({

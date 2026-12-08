@@ -5,13 +5,8 @@ import '../../domain/models/transaction.dart';
 import '../../domain/result.dart';
 import '../../domain/rules.dart';
 import '../services/storage_service.dart';
-import 'wallet_repository.dart';
+import '../../domain/repositories/wallet_repository.dart';
 
-/// Implementasi [WalletRepository] yang disimpan lewat [StorageService].
-///
-/// Keputusan FR-TKO-06: saldo TIDAK disimpan sebagai field, tetapi
-/// dihitung dari riwayat transaksi, sehingga saldo selalu sama dengan
-/// 100 + jumlah semua transaksi.
 class WalletRepositoryImpl extends WalletRepository {
   WalletRepositoryImpl(this._storage) {
     _load();
