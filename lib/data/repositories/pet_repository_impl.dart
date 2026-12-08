@@ -12,6 +12,8 @@ class PetRepositoryImpl extends PetRepository {
   final SharedPreferences _prefs;
   List<Pet> _pets = [];
   String? _selectedPetId;
+  String? _lastPlayedPetId;
+  int _playStreakCount = 0;
 
   PetRepositoryImpl(this._prefs) {
     _loadInitial();
@@ -33,6 +35,8 @@ class PetRepositoryImpl extends PetRepository {
           .toList();
     }
     _selectedPetId = map['selectedPetId'] as String?;
+    _lastPlayedPetId = map['lastPlayedPetId'] as String?;
+    _playStreakCount = map['playStreakCount'] as int? ?? 0;
   }
 
   @override
@@ -69,12 +73,30 @@ class PetRepositoryImpl extends PetRepository {
     await _persist();
   }
 
+  @override
+  String? get lastPlayedPetId => _lastPlayedPetId;
+
+  @override
+  int get playStreakCount => _playStreakCount;
+
+  @override
+  Future<void> savePlayStreak({
+    required String? petId,
+    required int count,
+  }) async {
+    _lastPlayedPetId = petId;
+    _playStreakCount = count;
+    await _persist();
+  }
+
   Future<void> _persist() {
     return _prefs.setString(
       _storageKey,
       jsonEncode({
         'pets': _pets.map(_toMap).toList(),
         'selectedPetId': _selectedPetId,
+        'lastPlayedPetId': _lastPlayedPetId,
+        'playStreakCount': _playStreakCount,
       }),
     );
   }

@@ -41,9 +41,12 @@ class SleepPetUseCase {
 
     final pet = pets[petIndex];
 
-    // FR-PET-02
+    // FR-PET-02 & TW-10
     if (await (_isPetOnExpedition?.call(pet.id) ?? false)) {
       return const SleepPetResult.failure('Sedang berekspedisi');
+    }
+    if (pet.isSleeping) {
+      return const SleepPetResult.failure('Sedang tidur');
     }
 
     // FR-PET-04

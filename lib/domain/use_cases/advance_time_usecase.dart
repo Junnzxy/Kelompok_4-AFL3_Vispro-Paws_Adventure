@@ -56,6 +56,9 @@ class AdvanceTimeUseCase {
       );
     }
 
+    // TW-04: waktu maju mereset streak Play berturut-turut.
+    await _petRepository.savePlayStreak(petId: null, count: 0);
+
     final runAwayMessages = <String>[];
     final allowanceHours = <int>[];
 
@@ -120,11 +123,16 @@ class AdvanceTimeUseCase {
       );
     }
 
+    final nextEnergy = pet.energy + PetRules.homeEnergy;
+    // TW-10: Energy menjadi 0 akibat waktu maju memicu tidur paksa 3 jam.
+    final forcedSleep =
+        nextEnergy <= 0 ? PetRules.forcedSleepDurationHours : 0;
     return pet.copyWith(
       hunger: pet.hunger + PetRules.homeHunger,
       happiness: pet.happiness + PetRules.homeHappiness,
-      energy: pet.energy + PetRules.homeEnergy,
+      energy: nextEnergy,
       age: pet.age + 1,
+      remainingSleepHours: forcedSleep,
     );
   }
 

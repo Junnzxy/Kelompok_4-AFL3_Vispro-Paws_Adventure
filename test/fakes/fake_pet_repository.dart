@@ -11,12 +11,29 @@ class FakePetRepository extends PetRepository {
 
   List<Pet> _pets;
   String? _selectedPetId;
+  String? _lastPlayedPetId;
+  int _playStreakCount = 0;
 
   @override
   List<Pet> get pets => List.unmodifiable(_pets);
 
   @override
   String? get selectedPetId => _selectedPetId;
+
+  @override
+  String? get lastPlayedPetId => _lastPlayedPetId;
+
+  @override
+  int get playStreakCount => _playStreakCount;
+
+  @override
+  Future<void> savePlayStreak({
+    required String? petId,
+    required int count,
+  }) async {
+    _lastPlayedPetId = petId;
+    _playStreakCount = count;
+  }
 
   @override
   Pet? get selectedPet {

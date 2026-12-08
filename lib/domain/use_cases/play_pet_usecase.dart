@@ -63,9 +63,12 @@ class PlayPetUseCase {
 
     final pet = pets[petIndex];
 
-    // FR-PET-02
+    // FR-PET-02 & TW-10
     if (await (_isPetOnExpedition?.call(pet.id) ?? false)) {
       return const PlayPetResult.failure('Sedang berekspedisi');
+    }
+    if (pet.isSleeping) {
+      return const PlayPetResult.failure('Sedang tidur');
     }
 
     // FR-PET-03
@@ -107,11 +110,29 @@ class PlayPetUseCase {
     updatedPets[petIndex] = updatedPet;
     await _petRepository.savePets(updatedPets);
 
+    // TW-04: Play ke-3 berturut-turut pada pet yang sama tanpa waktu maju -> +10 koin.
+    var totalCoinsEarned = coinsEarned;
+    final samePet = _petRepository.lastPlayedPetId == pet.id;
+    final nextStreak = samePet ? _petRepository.playStreakCount + 1 : 1;
+    if (nextStreak >= PetRules.playStreakTarget) {
+      final bonusError = await _onCoinTransaction?.call(
+        hour: _clockRepository.currentHour,
+        amount: PetRules.playStreakBonusCoins,
+        description: 'Bonus Main Berturut-turut',
+      );
+      if (bonusError == null) {
+        totalCoinsEarned += PetRules.playStreakBonusCoins;
+      }
+      await _petRepository.savePlayStreak(petId: pet.id, count: 0);
+    } else {
+      await _petRepository.savePlayStreak(petId: pet.id, count: nextStreak);
+    }
+
     await _onPetPlayed?.call(updatedPet);
 
     return PlayPetResult.success(
       pet: updatedPet,
-      coinsEarned: coinsEarned,
+      coinsEarned: totalCoinsEarned,
     );
   }
 }
