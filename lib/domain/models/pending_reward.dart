@@ -52,3 +52,14 @@ class PendingReward {
         completedHour: json['completedHour'] as int,
       );
 }
+
+/// Hasil klaim hadiah dari server ekspedisi (SVC-02).
+class ExpeditionReward {
+  const ExpeditionReward({
+    required this.coins,
+    this.itemId,
+  });
+
+  final int coins;
+  final String? itemId;
+}
