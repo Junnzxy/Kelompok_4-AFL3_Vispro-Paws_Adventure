@@ -27,8 +27,7 @@ class AdoptPetResult {
   final String? errorMessage;
 }
 
-///FR-PET-01, FR-PET-07, FR-PET-08,
-/// FR-TKO-05, dan FR-PCP-02.
+
 class AdoptPetUseCase {
   AdoptPetUseCase({
     required PetRepository petRepository,

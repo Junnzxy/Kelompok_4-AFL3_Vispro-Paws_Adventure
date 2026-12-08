@@ -4,11 +4,11 @@ import '../../../domain/models/pet_model.dart';
 import '../../../domain/repositories/game_clock_repository.dart';
 import '../../../domain/repositories/pet_repository.dart';
 import '../../../domain/rules_pet.dart';
-import '../../../domain/usecases/adopt_pet_usecase.dart';
-import '../../../domain/usecases/advance_time_usecase.dart';
-import '../../../domain/usecases/feed_pet_usecase.dart';
-import '../../../domain/usecases/play_pet_usecase.dart';
-import '../../../domain/usecases/sleep_pet_usecase.dart';
+import '../../../domain/use_cases/adopt_pet_usecase.dart';
+import '../../../domain/use_cases/advance_time_usecase.dart';
+import '../../../domain/use_cases/feed_pet_usecase.dart';
+import '../../../domain/use_cases/play_pet_usecase.dart';
+import '../../../domain/use_cases/sleep_pet_usecase.dart';
 
 class FeedOption {
   const FeedOption({

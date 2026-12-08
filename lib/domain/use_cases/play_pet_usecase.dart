@@ -32,8 +32,6 @@ class PlayPetResult {
   final String? errorMessage;
 }
 
-/// Mengajak peliharaan bermain sesuai FR-PET-02, FR-PET-03,
-/// FR-TKO-05, dan FR-PCP-02.
 class PlayPetUseCase {
   PlayPetUseCase({
     required PetRepository petRepository,

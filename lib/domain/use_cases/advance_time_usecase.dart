@@ -20,7 +20,7 @@ class AdvanceTimeResult {
   final List<int> allowanceHours;
 }
 
-/// Memajukan waktu simulasi dan menjalankan seluruh urutan FR-WKT-02 tiap 1 jam.
+
 class AdvanceTimeUseCase {
   AdvanceTimeUseCase({
     required PetRepository petRepository,
