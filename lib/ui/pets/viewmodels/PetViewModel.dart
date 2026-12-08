@@ -33,13 +33,21 @@ class PetViewModel extends ChangeNotifier {
     required this.playPetUseCase,
     required this.sleepPetUseCase,
     required this.advanceTimeUseCase,
+    Listenable? walletRepository,
+    Listenable? inventoryRepository,
+    Listenable? expeditionRepository,
     this.getBalance,
     this.getItemCount,
     this.getExpeditionEndHour,
     this.generatePetId,
-  }) {
+  })  : _walletListenable = walletRepository,
+        _inventoryListenable = inventoryRepository,
+        _expeditionListenable = expeditionRepository {
     petRepository.addListener(_onRepositoryChanged);
     clockRepository.addListener(_onRepositoryChanged);
+    _walletListenable?.addListener(_onRepositoryChanged);
+    _inventoryListenable?.addListener(_onRepositoryChanged);
+    _expeditionListenable?.addListener(_onRepositoryChanged);
   }
 
   final PetRepository petRepository;
@@ -49,6 +57,9 @@ class PetViewModel extends ChangeNotifier {
   final PlayPetUseCase playPetUseCase;
   final SleepPetUseCase sleepPetUseCase;
   final AdvanceTimeUseCase advanceTimeUseCase;
+  final Listenable? _walletListenable;
+  final Listenable? _inventoryListenable;
+  final Listenable? _expeditionListenable;
 
   final int Function()? getBalance;
   final int Function(String itemId)? getItemCount;
@@ -264,6 +275,9 @@ class PetViewModel extends ChangeNotifier {
   void dispose() {
     petRepository.removeListener(_onRepositoryChanged);
     clockRepository.removeListener(_onRepositoryChanged);
+    _walletListenable?.removeListener(_onRepositoryChanged);
+    _inventoryListenable?.removeListener(_onRepositoryChanged);
+    _expeditionListenable?.removeListener(_onRepositoryChanged);
     super.dispose();
   }
 }
